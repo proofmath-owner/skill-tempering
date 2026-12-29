@@ -1,0 +1,43 @@
+{
+  "branches": {
+    "planning":   {"ko": "기획",     "en": "Planning"},
+    "writing":    {"ko": "글쓰기",   "en": "Writing"},
+    "data":       {"ko": "자료",     "en": "Data"},
+    "research":   {"ko": "조사",     "en": "Research"},
+    "code":       {"ko": "코드",     "en": "Code"},
+    "design":     {"ko": "디자인",   "en": "Design"},
+    "teaching":   {"ko": "가르치기", "en": "Teaching"},
+    "automation": {"ko": "자동화",   "en": "Automation"}
+  },
+  "jobs": {
+    "scribe":     {"name": {"ko": "기록관",   "en": "Scribe"},     "about": {"ko": "글을 쓰고 다듬습니다", "en": "Writes and edits"}, "branches": ["writing"]},
+    "smith":      {"name": {"ko": "대장장이", "en": "Smith"},      "about": {"ko": "코드를 만들고 고칩니다", "en": "Builds and fixes code"}, "branches": ["code"]},
+    "alchemist":  {"name": {"ko": "연금술사", "en": "Alchemist"},  "about": {"ko": "자료를 쓸모 있게 바꿉니다", "en": "Turns raw data into something useful"}, "branches": ["data"]},
+    "explorer":   {"name": {"ko": "탐험가",   "en": "Explorer"},   "about": {"ko": "찾고 알아봅니다", "en": "Finds things out"}, "branches": ["research"]},
+    "commander":  {"name": {"ko": "지휘관",   "en": "Commander"},  "about": {"ko": "되풀이되는 일을 맡깁니다", "en": "Hands off repeated work"}, "branches": ["automation"]},
+    "ceo":        {"name": {"ko": "CEO",      "en": "CEO"},        "about": {"ko": "방향을 정하고 숫자를 봅니다", "en": "Sets direction and watches the numbers"}, "branches": ["planning", "data", "writing", "automation"]},
+    "developer":  {"name": {"ko": "개발자",   "en": "Developer"},  "about": {"ko": "소프트웨어를 만듭니다", "en": "Builds software"}, "branches": ["code", "automation", "data"]},
+    "designer":   {"name": {"ko": "디자이너", "en": "Designer"},   "about": {"ko": "화면과 모양을 만듭니다", "en": "Shapes screens and visuals"}, "branches": ["design", "research", "writing"]},
+    "marketer":   {"name": {"ko": "마케터",   "en": "Marketer"},   "about": {"ko": "알리고 반응을 봅니다", "en": "Spreads the word and reads the response"}, "branches": ["writing", "data", "design"]},
+    "teacher":    {"name": {"ko": "교사",     "en": "Teacher"},    "about": {"ko": "가르칠 것을 준비합니다", "en": "Prepares lessons"}, "branches": ["teaching", "writing", "research"]},
+    "researcher": {"name": {"ko": "연구자",   "en": "Researcher"}, "about": {"ko": "묻고 모으고 정리합니다", "en": "Asks, gathers and sums up"}, "branches": ["research", "data", "writing"]}
+  },
+  "titles": [
+    {"at": 0,  "name": {"ko": "견습",         "en": "Apprentice"}},
+    {"at": 1,  "name": {"ko": "숙련",         "en": "Journeyman"}},
+    {"at": 3,  "name": {"ko": "장인",         "en": "Artisan"}},
+    {"at": 5,  "name": {"ko": "마스터",       "en": "Master"}},
+    {"at": 10, "name": {"ko": "그랜드마스터", "en": "Grandmaster"}}
+  ],
+  "judges": {
+    "claude":     {"kind": "wizard", "name": "Claude", "element": {"ko": "불",   "en": "Fire"}},
+    "muse":       {"kind": "wizard", "name": "Muse",   "element": {"ko": "물",   "en": "Water"}},
+    "gemini":     {"kind": "wizard", "name": "Gemini", "element": {"ko": "바람", "en": "Wind"}},
+    "grok":       {"kind": "wizard", "name": "Grok",   "element": {"ko": "땅",   "en": "Earth"}},
+    "codex":      {"kind": "wizard", "name": "Codex",  "element": {"ko": "번개", "en": "Lightning"}},
+    "muse-app":   {"kind": "summon", "name": {"ko": "Muse 앱",   "en": "Muse app"}},
+    "grok-bot":   {"kind": "summon", "name": "Grok Bot"},
+    "gemini-app": {"kind": "summon", "name": {"ko": "Gemini 앱", "en": "Gemini app"}},
+    "dots":       {"kind": "summon", "name": "dots"}
+  }
+}

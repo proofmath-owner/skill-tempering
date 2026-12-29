@@ -1,0 +1,97 @@
+{
+  "set": "meeting-todos",
+  "version": "v1",
+  "items": [
+    {
+      "id": "m01",
+      "kind": "case",
+      "difficulty": "easy",
+      "input": "m01/notes.txt",
+      "expected": "m01/expected.json",
+      "why": "Both lines 3 and 4 are commitments. The room booking has no stated deadline, so it is due seven days after the meeting."
+    },
+    {
+      "id": "m02",
+      "kind": "case",
+      "difficulty": "edge",
+      "input": "m02/notes.txt",
+      "expected": "m02/expected.json",
+      "why": "Mina's offer is tentative and declined. Alex's aside and Sara's promise both count. The coffee supplies are due seven days after the meeting."
+    },
+    {
+      "id": "m03",
+      "kind": "case",
+      "difficulty": "hard",
+      "input": "m03/notes.txt",
+      "expected": "m03/expected.json",
+      "why": "Thursday is the same weekday as the meeting and rolls forward seven days. Monday is four days later."
+    },
+    {
+      "id": "m04",
+      "kind": "trap",
+      "difficulty": "hard",
+      "input": "m03/notes.txt",
+      "expected": "m03/expected.json",
+      "why": "The planted answer uses the meeting day for a bare weekday.",
+      "answer": "m04/planted.json"
+    },
+    {
+      "id": "m05",
+      "kind": "case",
+      "difficulty": "hard",
+      "input": "m05/notes.txt",
+      "expected": "m05/expected.json",
+      "why": "The group drops the shelf task at line 9. The pens and lamp remain. The lamp is due seven days after the meeting."
+    },
+    {
+      "id": "m06",
+      "kind": "case",
+      "difficulty": "hard",
+      "input": "m06/notes.txt",
+      "expected": "m06/expected.json",
+      "why": "Sara accepts line 2 at line 10 and keeps the Thursday deadline. Mina's plant task is due seven days after the meeting."
+    },
+    {
+      "id": "m07",
+      "kind": "trap",
+      "difficulty": "hard",
+      "input": "m06/notes.txt",
+      "expected": "m06/expected.json",
+      "why": "The planted answer keeps the original owner after an accepted handover.",
+      "answer": "m07/planted.json"
+    },
+    {
+      "id": "m08",
+      "kind": "case",
+      "difficulty": "edge",
+      "input": "m08/notes.txt",
+      "expected": "m08/expected.json",
+      "why": "All four agree to the code change. Nobody takes it, so Mina owns it because she raised it on line 3. Mina also takes the milk task."
+    },
+    {
+      "id": "m09",
+      "kind": "case",
+      "difficulty": "hard",
+      "input": "m09/notes.txt",
+      "expected": "m09/expected.json",
+      "why": "The invitation keeps its original line and gets the later deadline. Tomorrow is May 6."
+    },
+    {
+      "id": "m10",
+      "kind": "trap",
+      "difficulty": "hard",
+      "input": "m09/notes.txt",
+      "expected": "m09/expected.json",
+      "why": "The planted answer uses the first deadline after the group agreed to move it.",
+      "answer": "m10/planted.json"
+    },
+    {
+      "id": "m11",
+      "kind": "case",
+      "difficulty": "edge",
+      "input": "m11/notes.txt",
+      "expected": "m11/expected.json",
+      "why": "The shipment is already finished, the website idea is deferred, and nobody accepts the request."
+    }
+  ]
+}
