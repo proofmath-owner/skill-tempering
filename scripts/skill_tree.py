@@ -10,7 +10,7 @@ from decimal import Decimal, DecimalException
 from pathlib import Path
 from typing import Optional
 
-from temper import (checked_set, criteria_hash, gate_problems, json_file,
+from temper import (checked_set, criteria_hash, field_plan_lines, gate_problems, json_file,
                     run_record, score_rows, sections, skill_fingerprint)
 
 TEXT = {
@@ -54,6 +54,7 @@ TEXT = {
     "list": ("list", "목록"),
     "another": ("another skill's records", "다른 스킬의 기록"),
     "broken": ("could not read records", "기록을 읽지 못함"),
+    "field_module": ("Restore scripts/field_record.py.", "scripts/field_record.py 파일을 복구하세요."),
     "missing_work": ("work folder not found", "작업 폴더를 찾지 못함"),
     "wizard_count": ("wizards {n}/{total}", "마법사 {n}/{total}"),
     "summon_count": ("summons {n}", "소환수 {n}"),
@@ -111,8 +112,9 @@ def clean_text(text):
 
 
 class Screen:
-    def __init__(self, lang, home):
+    def __init__(self, lang, home, out=None):
         self.lang = lang
+        self.out = out
         homes = {str(home)}
         try:
             homes.add(str(home.resolve()))
@@ -137,7 +139,7 @@ class Screen:
         if more is None:
             more = " " * width(prefix)
         if width(prefix + text) <= 80:
-            print((prefix + text).rstrip())
+            print((prefix + text).rstrip(), file=self.out)
             return
         line = ""
         for word in text.split():
@@ -146,14 +148,14 @@ class Screen:
                 line = piece
                 continue
             if line:
-                print(prefix + line)
+                print(prefix + line, file=self.out)
                 prefix, line = more, ""
             for char in word:
                 if width(prefix + line + char) > 80:
-                    print(prefix + line)
+                    print(prefix + line, file=self.out)
                     prefix, line = more, ""
                 line += char
-        print((prefix + line).rstrip())
+        print((prefix + line).rstrip(), file=self.out)
 
     def notice(self, text):
         text = self.scrub(text)
@@ -270,6 +272,7 @@ class Skill:
     stale: bool = False
     reason: str = ""
     action: str = ""
+    field_lines: list = field(default_factory=list)
     judges: set = field(default_factory=set)
     first_clean: bool = False
     broken: bool = False
@@ -412,7 +415,27 @@ def gate_reason(problem, check, t):
     return problem, problem
 
 
-def read_skill(skill, work, judges, t, unknown):
+def read_field(skill, work, actual, screen):
+    has_log = os.path.lexists(work / "FIELD.tsv")
+    if not has_log and skill.level != 8:
+        return
+    lines = field_plan_lines(work)
+    if not (lines or has_log):
+        return
+    try:
+        from field_record import FieldError, label, load_log, read_plan, summary
+    except ModuleNotFoundError:
+        skill.field_lines, skill.broken = [screen.t("field_module")], True
+        return
+    try:
+        skill.field_lines = summary(load_log(work), read_plan(lines), work, screen.lang,
+                                    skill_hash=actual)
+    except FieldError as exc:
+        skill.field_lines, skill.broken = [label(screen.lang, exc.key)], True
+
+
+def read_skill(skill, work, judges, screen, unknown):
+    t = screen.t
     try:
         work.stat()
     except FileNotFoundError:
@@ -447,6 +470,7 @@ def read_skill(skill, work, judges, t, unknown):
         skill.reason = t("done")
     else:
         skill.reason, skill.action = gate_reason(problem, checks[-1] if checks else None, t)
+    read_field(skill, work, actual, screen)
 
 
 def judge_counts(skill, judges, t):
@@ -472,11 +496,17 @@ def skill_line(screen, skill, prefix, more, judges, show_paths):
     detail = prefix + stem
     indent = pad(more, width(detail))
     reason = screen.scrub(skill.reason)
+    field_lines = skill.field_lines
+    if field_lines and width(detail + reason + " · " + field_lines[0]) <= 80:
+        reason += " · " + field_lines[0]
+        field_lines = field_lines[1:]
     counts = judge_counts(skill, judges, screen.t)
     if counts and width(detail + reason + " · " + counts) <= 80:
         reason += " · " + counts
         counts = ""
     screen.line(reason, detail, indent)
+    for line in field_lines:
+        screen.line(line, indent)
     if counts:
         screen.line(counts, indent)
     if skill.first_clean:
@@ -558,7 +588,7 @@ def show_tree(args):
         if work:
             linked = True
             try:
-                read_skill(skill, map_path.parent / Path(work).expanduser(), judges, t, unknown)
+                read_skill(skill, map_path.parent / Path(work).expanduser(), judges, screen, unknown)
             except RECORD_ERRORS:
                 skill.level, skill.reason, skill.broken = None, t("broken"), True
     groups = {branch: [s for s in skills if s.branch == branch] for branch in branches}

@@ -111,6 +111,12 @@ After loop 1, alternate steps 3 and 4 as needed. Go back to step 3 after a regre
 
 The answering session sees only the skill and inputs. For exact comparisons, use a script. Otherwise use another fresh session of the same model as judge. Give it only the text of criteria section 2 and anonymous input-answer pairs with planted wrong answers mixed in. See [test-set.md](references/test-set.md) for shared inputs and real runs. The author session fixes the skill. For a fixed-set run, the grader produces one JSON map covering every item, with values `"pass"` or `"fail"`.
 
+## Field record after +8
+
+Put a plan in section 3 of `CRITERIA.md` before the first real use. Log each start and result, plus the planned masked comparisons with the old version. One model can do this in fresh sessions. See the [field record guide](references/field.md).
+
+Run `temper field WORK` or look next to +8 in the tree. If the field record fails, add the missed flaws to the next test set and go back to step 3.
+
 ## Skill tree
 
 Run `temper tree` or `temper tree --lang ko`. It shows the last step passed for each linked skill and what to do next. It only reads. Use `--dir DIR` to add a place to look, `--branch writing` to show one branch, or `--all` to open every branch and see where the skills are installed.

@@ -28,6 +28,7 @@ CRITERIA = dict(zip(
      "List unsettled questions, or say none.")))
 HARDEN = ("Steps", "Gate", "Proof", "Way around", "Operation")
 MEASURES = {"6-1": "Speed", "6-2": "Tokens"}
+FIELD_LINE = re.compile(r" {0,3}Field (uses|line|fatal|compare):(.*)")
 
 
 def require(condition, message):
@@ -477,6 +478,12 @@ def criteria_hash(criteria):
     body = dict(criteria).get("2. What counts as correct", "")
     return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
+def field_plan_lines(work):
+    return [(line, *match.groups())
+            for name, body in sections(work / "CRITERIA.md") if name == "3. Measures"
+            for line, fenced in fenced_lines(body.splitlines())
+            if not fenced and (match := FIELD_LINE.fullmatch(line))]
+
 def seal_records(work, peers, expected):
     records = {}
     for row in peers:
@@ -624,6 +631,16 @@ def tree(args):
         sys.dont_write_bytecode = previous
 
 
+def field_command(args):
+    previous = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        from field_record import run_field
+        return run_field(args)
+    finally:
+        sys.dont_write_bytecode = previous
+
+
 def count(value):
     if not re.fullmatch(r"[0-9]+", value):
         raise argparse.ArgumentTypeError("give a nonnegative integer")
@@ -638,12 +655,16 @@ def measurement(value):
         raise argparse.ArgumentTypeError("give a finite nonnegative number")
     return number
 
+class UsageError(ValueError):
+    pass
+
+
 class Parser(argparse.ArgumentParser):
     def error(self, message):
-        raise ValueError(f"{message}. See {self.prog} --help.")
+        raise UsageError(f"{message}. See {self.prog} --help.")
 
 
-def parser():
+def parser(field_ko=False):
     root = Parser(prog="temper.py")
     commands = root.add_subparsers(required=True)
     for name, command in (("init", init), ("seal", seal), ("check", check_or_export),
@@ -679,15 +700,43 @@ def parser():
     sub.add_argument("--branch")
     sub.add_argument("--all", action="store_true")
     sub.set_defaults(run=tree)
+    help_args = (dict(add_help=False, usage=argparse.SUPPRESS,
+                      description="temper.py field WORK [옵션]") if field_ko else {})
+    sub = commands.add_parser("field", allow_abbrev=False, **help_args,
+                              formatter_class=lambda prog: argparse.HelpFormatter(prog, width=80))
+    options = sub
+    if field_ko:
+        options = sub.add_argument_group("실전 기록 옵션")
+        options.add_argument("-h", "--help", action="help", help="도움말 보기")
+    options.add_argument("work", type=Path, metavar="WORK")
+    options.add_argument("--lang", choices=("ko", "en"), default="en")
+    options.add_argument("--skill", type=Path)
+    options.add_argument("--model")
+    action = options.add_mutually_exclusive_group()
+    for name in ("start", "result", "compare"):
+        action.add_argument("--" + name)
+    for name in ("fixed", "must-fix", "fatal", "judge", "produced", "seconds",
+                 "tokens", "winner", "note"):
+        options.add_argument("--" + name)
+    options.add_argument("--judge-made-skill", action="store_true")
+    options.add_argument("--correct", nargs="?", const="", metavar="USE")
+    sub.set_defaults(run=field_command)
     return root
 
 
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    is_field = argv[:1] == ["field"]
+    field_ko = is_field and ("--lang=ko" in argv or ("--lang", "ko") in zip(argv, argv[1:]))
     try:
-        args = parser().parse_args(argv)
+        args = parser(field_ko).parse_args(argv)
         result = args.run(args)
     except (OSError, ValueError, TypeError, KeyError, csv.Error, InvalidOperation) as exc:
-        print(str(exc).split("\n", 1)[0], file=sys.stderr)
+        message = str(exc).split("\n", 1)[0]
+        if is_field and isinstance(exc, UsageError):
+            message = ("실전 명령과 값을 확인하세요. temper.py field --lang ko --help"
+                       if field_ko else "Check the field flags and values. See temper.py field --help.")
+        print(message, file=sys.stderr)
         result = 2
     sys.exit(result)
 

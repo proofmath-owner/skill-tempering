@@ -23,3 +23,5 @@ Say how an emergency bypass works and where the operator writes who used it and 
 ## Operation
 
 Say when this runs, who owns it, what to do on failure, and what to watch. Measure again after changing the model or the skill. Add new real failures to the next set version.
+
+For a [field record](field.md), make the skill's entry command call `temper field WORK --skill SKILL_DIR --model NAME --start USE_NAME` before each use in the plan. The tool sees only uses that call `--start`.

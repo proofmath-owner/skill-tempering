@@ -75,3 +75,13 @@ If this run has defects, return to step 3 and reserve fresh real material for th
 Keep step order, conditions, counts, fingerprints, and records in code. Fill `HARDEN.md` and run both proof trials as described in [hardening.md](references/hardening.md). Run `temper gate WORK --to done --skill SKILL_DIR` after recording the proof. Have the next tool run that same command. If there is no next tool, give the reason in `## Gate`.
 
 [An optional second model](references/second-model.md) can review as a judge. This works with fresh sessions of one model.
+
+## After +8: field record
+
+```text
+temper field WORK --skill SKILL_DIR --model NAME --start USE_NAME
+temper field WORK --skill SKILL_DIR --result USE --fixed N --must-fix N --fatal N --judge NAME
+temper field WORK --compare USE --winner new|old|tie --judge NAME
+```
+
+Write the plan before the first use. Start each record before you see the result. Use a fresh session of the same model to judge hidden, shuffled comparisons. See the [field record guide](references/field.md) for the plan, fixes to the log, and `temper field WORK` status. If it fails, add the missed flaws to the next test set and go back to step 3.

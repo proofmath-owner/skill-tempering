@@ -14,6 +14,8 @@ Describe a good answer and what would make it wrong. This section must stand on 
 
 Name the measures you will track. Include goals for correct cases and false passes. To skip speed, write `Speed not needed: <reason>` on its own line. To skip tokens, write `Tokens not needed: <reason>` on its own line. Put both kinds of skip reasons outside fenced code blocks.
 
+For a [field record](field.md), put the Field lines here outside code blocks before the first use.
+
 ## 4. Test set
 
 Name the set and version. Say where items come from and what they cover. Before opening the material, pick at least two real items by file name or date, one for step 2 and one for the last run. Pick a spare if possible. No one who writes or fixes the skill and no agent working for the user opens a last-run item before that run. The item used in step 2 may join the set later.
